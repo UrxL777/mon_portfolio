@@ -89,9 +89,14 @@ header.barre .wrap{display:flex;align-items:center;justify-content:space-between
 .piste{display:flex;gap:14px;width:max-content;animation:file 36s linear infinite}
 .defile:hover .piste{animation-play-state:paused}
 @keyframes file{to{transform:translateX(-50%)}}
-.rang2{display:flex;gap:10px;width:max-content;animation:file 42s linear infinite}.rang2.inverse{animation-direction:reverse;margin-top:12px}
-.bandeau{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.bandeau:hover .rang2{animation-play-state:paused}
+/* rangées d'outils : elles défilent seules, et le visiteur peut les faire glisser (doigt, pavé tactile, Maj + molette, souris) */
+.bandeau{-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.rang2{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:4px 0;cursor:grab;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none}
+.rang2::-webkit-scrollbar{display:none}
+.rang2.tire{cursor:grabbing}
+.rang2.inverse{margin-top:12px}
+.rang2 .outil{flex:none}
+.astuce{text-align:center;color:var(--gris);font-size:13px;margin:16px 0 0}
 .bandeau .outil{padding:10px 16px 10px 12px;font-size:14.5px}.bandeau .outil svg{width:22px;height:22px}
 .tuile{width:72px;height:72px;border-radius:16px;background:var(--surf);border:1px solid var(--ligne);display:grid;place-items:center;flex:none}
 .tuile svg{width:34px;height:34px}
@@ -265,7 +270,8 @@ footer .bas{border-top:1px solid var(--ligne);margin-top:30px;padding-top:22px;t
 <section id="outils" class="teinte"><div class="wrap">
 <div class="tete"><span class="pastille">Outils</span><h2 class="lettres">Quelques outils que j'utilise au quotidien</h2><p class="a-m">Les technologies évoluent, mes outils aussi : en voici quelques-uns.</p></div>
 </div>
-<div class="bandeau a-m"><div class="rang2" id="rangA"></div><div class="rang2 inverse" id="rangB"></div></div>
+<div class="bandeau a-m"><div class="rang2" id="rangA" tabindex="0" aria-label="Outils, première rangée"></div><div class="rang2 inverse" id="rangB" tabindex="0" aria-label="Outils, deuxième rangée"></div></div>
+<p class="astuce a-m">Faites glisser les rangées pour voir tous les outils.</p>
 </section>
 
 <section id="projets"><div class="wrap">
@@ -333,6 +339,25 @@ const A=['Python','R','MySQL','PostgreSQL','SQLite','Power BI','pandas','scikit-
 const B=['HTML5','CSS3','JavaScript','PHP','React','FastAPI','Supabase','Firebase','Git','GitHub','VS Code','Figma'];
 const rang=l=>{const h=l.map(puce).join('');return h+h};
 document.getElementById('rangA').innerHTML=rang(A);document.getElementById('rangB').innerHTML=rang(B);
+/* défilement automatique en boucle ; il s'arrête dès qu'on touche la rangée et repart 3 secondes après */
+const calmeR=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.rang2').forEach((r,i)=>{
+const sens=i?-1:1;let pause=0,tire=null,pos=0;
+const moitie=()=>r.scrollWidth/2;
+const boucle=()=>{const m=moitie();if(r.scrollLeft>=m+1)r.scrollLeft-=m;else if(r.scrollLeft<1)r.scrollLeft+=m};
+requestAnimationFrame(()=>{if(sens<0)r.scrollLeft=moitie()-20;pos=r.scrollLeft});
+const toucher=()=>{pause=performance.now()+3000};
+['pointerdown','wheel','touchstart','focus','mouseenter'].forEach(ev=>r.addEventListener(ev,toucher,{passive:true}));
+r.addEventListener('mousemove',toucher,{passive:true});
+r.addEventListener('scroll',()=>{boucle();if(Math.abs(r.scrollLeft-pos)>2)pos=r.scrollLeft},{passive:true});
+/* glisser à la souris */
+r.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;tire={x:e.clientX,l:r.scrollLeft};r.classList.add('tire');r.setPointerCapture(e.pointerId)});
+r.addEventListener('pointermove',e=>{if(!tire)return;r.scrollLeft=tire.l-(e.clientX-tire.x);toucher()});
+const lacher=()=>{tire=null;r.classList.remove('tire')};
+r.addEventListener('pointerup',lacher);r.addEventListener('pointercancel',lacher);
+r.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();toucher();r.scrollBy({left:e.key==='ArrowRight'?160:-160,behavior:'smooth'})}});
+const avance=t=>{if(!calmeR&&t>pause&&!tire){const m=moitie();pos+=0.45*sens;if(pos>=m+1)pos-=m;else if(pos<1)pos+=m;r.scrollLeft=pos}requestAnimationFrame(avance)};
+requestAnimationFrame(avance);});
 
 /* projets principaux, montrés comme les vraies applications */
 const P=[
@@ -414,7 +439,7 @@ document.querySelectorAll('.lettres').forEach(h=>{h.innerHTML=h.textContent.spli
 const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!calme&&window.gsap&&window.ScrollTrigger){
 gsap.registerPlugin(ScrollTrigger);
-if(window.Lenis){const lenis=new Lenis({lerp:.09});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
+if(window.Lenis){const lenis=new Lenis({lerp:.09,prevent:n=>n.classList&&n.classList.contains('rang2')});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');if(id.length>1&&document.querySelector(id)){e.preventDefault();lenis.scrollTo(id,{offset:-70,duration:1.2})}}));}
 gsap.from('.a-h',{y:30,opacity:0,filter:'blur(8px)',stagger:.1,duration:.9,ease:'power3.out',delay:.1});
 gsap.from('#scene',{y:120,opacity:0,duration:1.2,ease:'power3.out',delay:.4});
