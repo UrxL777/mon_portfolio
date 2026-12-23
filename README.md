@@ -1,0 +1,21 @@
+# Portfolio d'Uriel Akpa
+
+Le portfolio de développeur Data IA, en ligne sur https://urxl777.github.io/mon_portfolio
+
+## Ce qu'il y a dedans
+
+- `index.html` : la page entière (accueil, outils, projets, parcours, diplômes et certificats, contact).
+- `assets/` : la photo, les captures des projets, les logos (`outils.js`).
+- `documents/` : les certificats en PDF et la photo du certificat Simplon.
+
+## Modifier le portfolio
+
+Tout se trouve dans le script en bas de `index.html`, sous forme de listes :
+
+- **ajouter un projet** : une ligne de plus dans la liste `P` (et sa capture dans `assets/`) ;
+- **ajouter un certificat** : une ligne dans la liste `C` (et son PDF dans `documents/`) ;
+- **ajouter une expérience ou une formation** : une ligne dans les listes passées à `acc(...)` ;
+- **changer les outils qui défilent** : les listes `A` et `B` (le nom doit exister dans `assets/outils.js`) ;
+- **remettre le bouton du CV** : déposer `documents/cv-uriel-akpa.pdf`, puis retirer le commentaire autour du bouton « Voir mon CV ».
+
+Après fusion dans `main`, GitHub Pages met le site à jour en une minute environ.
