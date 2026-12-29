@@ -1,6 +1,6 @@
 # Portfolio d'Uriel Akpa
 
-Le portfolio de développeur Data IA, en ligne sur https://urxl777.github.io/mon_portfolio
+Le portfolio de développeur Data IA, en ligne sur https://urielak-portfolio.vercel.app
 
 ## Ce qu'il y a dedans
 
@@ -18,4 +18,4 @@ Tout se trouve dans le script en bas de `index.html`, sous forme de listes :
 - **changer les outils qui défilent** : les listes `A` et `B` (le nom doit exister dans `assets/outils.js`) ;
 - **remettre le bouton du CV** : déposer `documents/cv-uriel-akpa.pdf`, puis retirer le commentaire autour du bouton « Voir mon CV ».
 
-Après fusion dans `main`, GitHub Pages met le site à jour en une minute environ.
+Le site est hébergé sur Vercel : après fusion dans `main`, il se met à jour tout seul en une minute environ.
